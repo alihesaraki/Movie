@@ -79,8 +79,7 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
 }
 .topbar select:hover { border-color: var(--border-strong); }
 #progressSelect { max-width: 150px; }
-.topbar .btn-primary { background: var(--accent); border-color: var(--accent); display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 600; color: #fff; }
-.topbar .btn-primary:hover { filter: brightness(1.12); border-color: var(--accent); }
+.topbar .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 600; color: #fff; }
 .topbar .btn-primary svg { width: 14px; height: 14px; }
 .btn-icon { width: 36px; padding: 0; display: grid; place-items: center; color: var(--muted); }
 .btn-icon:hover { color: var(--text); border-color: var(--border-strong); }
@@ -129,7 +128,7 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
 .card__poster:not(:has(img)), .poster-editor__preview:not(:has(img)) { padding: 6px; }   /* breathing room only for the text fallback */
 .card__poster img, .poster-editor__preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .card__info { padding: 6px 8px; direction: ltr; text-align: left; }
-.card__title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card__title { cursor: copy; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card__year { font-size: 11px; color: var(--muted); }
 .card__badge { position: absolute; top: 5px; right: 5px; background: #000b; font-size: 10px; padding: 1px 5px; border-radius: 5px; }
 .card__remove, .card__edit {

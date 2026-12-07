@@ -207,10 +207,10 @@
 <!-- One poster card (cloned by js/ui/card.js) -->
 <template id="cardTemplate">
   <article class="card">
-    <a class="card__link" target="_blank" rel="noopener">
+    <a class="card__link" target="_blank" rel="noopener" aria-label="Open on IMDb">
       <div class="card__poster"></div>
-      <div class="card__info"><div class="card__title"></div><div class="card__year"></div></div>
     </a>
+    <div class="card__info"><div class="card__title"></div><div class="card__year"></div></div>
     <span class="card__badge"></span>
     <button type="button" class="card__remove" data-action="remove" title="Remove">✕</button>
     <button type="button" class="card__edit" data-action="edit-poster" title="Edit poster">✎</button>

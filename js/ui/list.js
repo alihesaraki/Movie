@@ -118,7 +118,7 @@ function createYearSection(group, width) {
   const title = document.createElement('div');
   title.className = 'year-section__title';
   title.append(label, createScreenshotButton(String(group.label)));
-  head.append(title, count);   // year on the left, like the saved year picture
+  head.append(count, title);   // count on the left, year and camera on the right
   itemsByYearLabel.set(String(group.label), group.items);
   const grid = document.createElement('div');
   grid.className = 'year-section__grid';
@@ -188,6 +188,20 @@ export function initList() {
       case 'remove': removeTitleWithConfirmation(item); break;
       case 'edit-poster': openPosterDialog(item, card); break;
       case 'progress': openProgressDialog(item, button); break;
+    }
+  });
+  // Double-click on a name copies it (the page is served over localhost/HTTPS, where the clipboard API works).
+  listElement.addEventListener('dblclick', async event => {
+    const titleElement = event.target.closest('.card__title');
+    const item = titleElement && getItem(titleElement.closest('.card')?.dataset.id);
+    if (!item) return;
+    getSelection()?.removeAllRanges();                       // the double-click would otherwise leave one word highlighted
+    try {
+      await navigator.clipboard.writeText(item.title);
+      showToast(`Copied: ${item.title}`);
+    } catch (error) {
+      console.error('Copy failed', error);
+      showToast('Could not copy the name.');
     }
   });
   // A resized window changes the number of columns, so the estimates of empty sections change too.
