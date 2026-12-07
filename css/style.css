@@ -1,0 +1,224 @@
+/* MOVIES watchlist - dark theme. Colors are CSS variables in :root.
+   Sections: 1 base · 2 form controls · 3 top bar · 4 title list & cards · 5 progress button
+             6 dialogs · 7 settings menu & confirm · 8 toast · 9 login · 10 back to top */
+
+/* ---------- 1. Base ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #0f0f12;
+  --card: #1a1a20;
+  --border: #2a2a33;
+  --border-strong: #4a4a57;
+  --text: #ececf1;
+  --muted: #8b8b99;
+  --accent: #ed1c24;
+  --surface: #22222b;      /* image placeholders, hovered rows */
+  --field: #17171c;        /* top bar controls */
+  --danger: #ff6b6b;
+  --grid-columns: 8;       /* movies per row; list.js reads this to estimate section heights */
+  --grid-gap: 10px;
+  --poster-ratio: 2 / 3;
+  --page-max-width: 1720px;                  /* content + side gutters; wider than this, the page is centered */
+  --page-gutter: clamp(8px, 1.2vw, 20px);    /* black space left and right of the content (same on both sides) */
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Vazirmatn, Tahoma, system-ui, sans-serif; }
+h2, h3 { margin-top: 0; }
+a { color: inherit; text-decoration: none; }
+/* Both side margins are the same --page-gutter; <main> and the top bar share the same edges. */
+main { max-width: var(--page-max-width); margin-inline: auto; padding: 16px var(--page-gutter); }
+.muted { color: var(--muted); font-size: 13px; }
+.form-error { color: var(--danger); font-size: 13px; min-height: 1em; }
+
+/* ---------- 2. Form controls ---------- */
+input, select, button {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px;
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+.btn-primary { background: var(--accent); border-color: var(--accent); }
+.btn-wide { width: 100%; margin-top: 10px; border-radius: 999px; }
+.is-danger { color: var(--danger); }
+.button-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.button-row--spaced { margin-top: 14px; }
+.divider-text { color: var(--muted); margin: 14px 0 0; font-size: 12px; }
+
+/* ---------- 3. Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 5; padding: 10px var(--page-gutter);
+  background: rgba(15, 15, 18, .96);          /* solid instead of a blur: much cheaper while scrolling */
+  border-bottom: 1px solid var(--border);
+}
+.topbar__inner { display: flex; align-items: center; gap: 10px; max-width: calc(var(--page-max-width) - 2 * var(--page-gutter)); margin-inline: auto; }   /* same edges as <main> content */
+.brand { display: flex; align-items: center; gap: 9px; margin: 0 8px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .22em; }
+.brand i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.topbar input, .topbar select, .topbar button {
+  height: 36px; font-size: 13px; border-radius: 999px; background: var(--field); border-color: var(--border);
+  transition: border-color .15s, background .15s, color .15s;
+}
+.search-box { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.search-box svg { position: absolute; left: 13px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
+.search-box input { width: 100%; padding: 0 14px 0 36px; }
+.search-box input:focus, .topbar select:focus { outline: 0; border-color: var(--border-strong); }
+.type-switch { display: flex; gap: 2px; padding: 3px; background: var(--field); border: 1px solid var(--border); border-radius: 999px; }
+.type-switch button { height: 28px; padding: 0 13px; border: 0; background: transparent; color: var(--muted); }
+.type-switch button:hover { color: var(--text); background: transparent; }
+.type-switch button.is-active { background: var(--border); color: var(--text); }
+.topbar select {
+  appearance: none; -webkit-appearance: none; padding: 0 30px 0 14px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8b99' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.topbar select:hover { border-color: var(--border-strong); }
+#progressSelect { max-width: 150px; }
+.topbar .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 600; color: #fff; }
+.topbar .btn-primary:hover { filter: brightness(1.12); border-color: var(--accent); }
+.topbar .btn-primary svg { width: 14px; height: 14px; }
+.btn-icon { width: 36px; padding: 0; display: grid; place-items: center; color: var(--muted); }
+.btn-icon:hover { color: var(--text); border-color: var(--border-strong); }
+.btn-icon svg { width: 17px; height: 17px; }
+.status-text { font-size: 12px; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.status-text:empty { display: none; }
+@media (max-width: 900px) {
+  .topbar__inner { flex-wrap: wrap; }
+  .brand { order: 1; flex: 1; }
+  .topbar .btn-primary, .topbar .btn-icon { order: 2; }
+  .search-box { order: 3; flex: 1 1 100%; }
+  .type-switch { order: 4; }
+  .topbar select { order: 4; flex: 1; }
+  .status-text { order: 5; flex: 1 1 100%; max-width: none; }
+}
+
+/* ---------- 4. Title list & cards ---------- */
+.count-label { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.count-label:empty { display: none; }
+/* Sections start with an estimated min-height (set by list.js) so the scrollbar thumb keeps its size. */
+.year-section { margin-bottom: 34px; }
+.year-section__head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); margin: 0 0 14px; padding-bottom: 6px; }
+.year-section__head b { font-size: 30px; font-weight: 700; letter-spacing: 1px; }
+.year-section__head span { color: var(--muted); font-size: 13px; }
+.year-section__title { display: flex; align-items: center; gap: 8px; }
+/* Minimal camera icon beside the year; it brightens on hover or keyboard focus. */
+.year-section__shot { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.year-section__shot:hover { color: var(--text); background: var(--surface); }
+.year-section__shot:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 1px; color: var(--text); }
+.year-section__shot[aria-busy="true"] { opacity: .5; cursor: progress; }
+.year-section__shot svg { width: 16px; height: 16px; }
+/* Fixed column count (8 on desktop). minmax(0, 1fr) lets a long title shrink instead of widening its column. */
+.year-section__grid { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); gap: var(--grid-gap); }
+@media (max-width: 900px) { :root { --grid-columns: 6; } }
+@media (max-width: 640px) { :root { --grid-columns: 4; --grid-gap: 8px; } }
+@media (max-width: 440px) { :root { --grid-columns: 3; } }
+
+.card { position: relative; overflow: hidden; contain: layout paint style; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+/* The box has a fixed 2:3 shape; the image is pinned to all four edges and cropped (object-fit: cover),
+   so any uploaded or linked image fills the box exactly, whatever its own size or proportions. */
+.card__poster, .poster-editor__preview {
+  position: relative; aspect-ratio: var(--poster-ratio); display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: var(--surface); color: #667; font-size: 12px; text-align: center; direction: ltr;
+}
+.card__poster:not(:has(img)), .poster-editor__preview:not(:has(img)) { padding: 6px; }   /* breathing room only for the text fallback */
+.card__poster img, .poster-editor__preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.card__info { padding: 6px 8px; direction: ltr; text-align: left; }
+.card__title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card__year { font-size: 11px; color: var(--muted); }
+.card__badge { position: absolute; top: 5px; right: 5px; background: #000b; font-size: 10px; padding: 1px 5px; border-radius: 5px; }
+.card__remove, .card__edit {
+  position: absolute; top: 5px; padding: 1px 6px; border: 0; border-radius: 5px; font-size: 12px;
+  background: #000b; color: #fff; opacity: 0; transition: opacity .15s;
+}
+.card__remove { left: 5px; }
+.card__edit { left: 32px; }
+.card:hover .card__remove, .card:hover .card__edit,
+.card:focus-within .card__remove, .card:focus-within .card__edit { opacity: 1; }
+.card__remove:hover, .card__edit:hover { background: var(--accent); }
+@media (hover: none) { .card__remove, .card__edit { opacity: .85; } }
+/* "+ Poster" prompt on titles that have no poster */
+.card__add-poster { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: var(--poster-ratio); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; pointer-events: none; }
+.card__add-poster button { pointer-events: auto; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #000a; color: var(--text); }
+
+/* ---------- 5. Show progress button (under a card) ---------- */
+.progress-btn {
+  display: block; width: calc(100% - 16px); margin: 0 8px 8px; padding: 3px 6px; border-radius: 999px;
+  font-size: 11px; text-align: center; direction: ltr; background: transparent; color: var(--muted); border: 1px dashed var(--border);
+}
+.progress-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.progress-btn--partial { border-style: solid; border-color: #3a3a45; background: var(--surface); color: var(--text); }
+.progress-btn--completed { border-style: solid; border-color: #1f6b45; background: #12301f; color: #6ee7a8; }
+.progress-btn--new { border-style: solid; border-color: #6b46b8; background: #251a40; color: #c4a6ff; }   /* completed + a new season has aired */
+
+/* ---------- 6. Dialogs ---------- */
+dialog {
+  width: min(520px, 92vw); padding: 20px 22px; background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+dialog h3 { font-size: 16px; margin-bottom: 6px; }
+dialog input, dialog select, .login-box input { width: 100%; }
+.dialog-small { width: min(340px, 92vw); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; }
+.dialog-head h3 { margin: 0; }
+.icon-close { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.icon-close:hover { background: var(--surface); color: var(--text); }
+.icon-close svg { width: 16px; height: 16px; }
+
+/* Add dialog: search results */
+.search-results { max-height: 260px; overflow: auto; margin-top: 8px; }
+.search-results__row { display: flex; gap: 10px; align-items: center; padding: 6px; border-bottom: 1px solid var(--border); cursor: pointer; direction: ltr; text-align: left; font-size: 14px; }
+.search-results__row:hover { background: var(--surface); }
+.search-results__row img { width: 34px; height: 51px; object-fit: cover; border-radius: 4px; background: var(--surface); }
+
+/* Poster dialog */
+.poster-editor { display: flex; gap: 16px; align-items: flex-start; }
+.poster-editor__preview { flex: 0 0 120px; border-radius: 8px; border: 1px solid var(--border); }
+.poster-editor__fields { flex: 1; min-width: 0; }
+@media (max-width: 480px) { .poster-editor { flex-direction: column; } .poster-editor__preview { flex-basis: auto; width: 120px; } }
+
+/* Progress dialog */
+.progress-dialog .divider-text { text-align: center; margin-top: 12px; }
+.tvmaze-credit { font-size: 11px; margin: 4px 0 0; text-align: center; }
+.tvmaze-credit a { color: inherit; text-decoration: underline; }
+
+/* ---------- 7. Settings menu & confirm dialog ---------- */
+.current-user { margin: 2px 0 12px; }
+.settings-menu { display: flex; flex-direction: column; gap: 2px; margin: 0 -10px -8px; }
+.settings-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: transparent; text-align: left; font-size: 14px; }
+.settings-menu button:hover { background: var(--surface); }
+.settings-menu svg { flex: none; width: 17px; height: 17px; color: var(--muted); }
+.settings-menu hr { border: 0; border-top: 1px solid var(--border); margin: 6px 10px; }
+.settings-menu .is-danger svg { color: var(--danger); }
+
+.confirm-dialog p { margin: 0 0 18px; font-size: 14px; line-height: 1.5; word-break: break-word; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.dialog-actions button { border-radius: 999px; padding: 8px 18px; }
+.confirm-dialog .btn-primary { background: var(--text); border-color: var(--text); color: #111; font-weight: 600; }
+.confirm-dialog .btn-primary.is-danger { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---------- 8. Toast ---------- */
+.toast {
+  position: fixed; inset: auto; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0;
+  display: none; max-width: min(420px, 92vw); padding: 10px 18px; border: 1px solid #3a3a45; border-radius: 999px;
+  background: var(--border); color: var(--text); font-size: 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+.toast.is-visible { display: block; }
+
+/* ---------- 9. Login ---------- */
+body[data-starting] > :not(#loginOverlay) { display: none !important; }
+.login-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+.login-connection { margin: 8px 0 12px; }
+.login-connection summary { cursor: pointer; opacity: .8; margin-bottom: 8px; }
+.login-box { width: min(360px, 92vw); padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+
+/* ---------- 10. Back to top (bottom-left) ---------- */
+#topSentinel { position: absolute; top: 0; left: 0; width: 1px; height: 500px; pointer-events: none; }
+.back-to-top {
+  position: fixed; left: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 40px; height: 40px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: rgba(26, 26, 32, .92);
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s, color .15s, border-color .15s;
+}
+.back-to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.back-to-top:hover { color: var(--text); }
+.back-to-top svg { width: 18px; height: 18px; }

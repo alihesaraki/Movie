@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MOVIES</title>
+<!-- Site icon (browser tab, bookmarks, phone home screen) -->
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- Open early connections to the services used (faster first load) -->
+<link rel="preconnect" href="https://www.omdbapi.com" crossorigin>
+<link rel="preconnect" href="https://m.media-amazon.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<!-- Download every module in parallel right away (otherwise the browser discovers them one import level at a time).
+     When you add or remove a file in js/, update this list. -->
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/core/dom.js">
+<link rel="modulepreload" href="js/core/storage.js">
+<link rel="modulepreload" href="js/domain/catalog.js">
+<link rel="modulepreload" href="js/domain/poster.js">
+<link rel="modulepreload" href="js/domain/progress.js">
+<link rel="modulepreload" href="js/features/backup.js">
+<link rel="modulepreload" href="js/features/catalog-actions.js">
+<link rel="modulepreload" href="js/features/posters.js">
+<link rel="modulepreload" href="js/features/seasons.js">
+<link rel="modulepreload" href="js/features/sync.js">
+<link rel="modulepreload" href="js/features/year-screenshot.js">
+<link rel="modulepreload" href="js/services/connection.js">
+<link rel="modulepreload" href="js/services/omdb.js">
+<link rel="modulepreload" href="js/services/supabase.js">
+<link rel="modulepreload" href="js/services/tvmaze.js">
+<link rel="modulepreload" href="js/services/user-settings.js">
+<link rel="modulepreload" href="js/store/items-api.js">
+<link rel="modulepreload" href="js/store/items-store.js">
+<link rel="modulepreload" href="js/ui/add-dialog.js">
+<link rel="modulepreload" href="js/ui/back-to-top.js">
+<link rel="modulepreload" href="js/ui/card.js">
+<link rel="modulepreload" href="js/ui/dialogs.js">
+<link rel="modulepreload" href="js/ui/list.js">
+<link rel="modulepreload" href="js/ui/login.js">
+<link rel="modulepreload" href="js/ui/poster-dialog.js">
+<link rel="modulepreload" href="js/ui/progress-dialog.js">
+<link rel="modulepreload" href="js/ui/settings-dialog.js">
+<link rel="modulepreload" href="js/ui/status.js">
+<link rel="modulepreload" href="js/ui/toolbar.js">
+<link rel="modulepreload" href="js/ui/view-state.js">
+<link rel="modulepreload" href="js/utils/dates.js">
+<link rel="modulepreload" href="js/utils/images.js">
+<link rel="modulepreload" href="js/utils/persian-keyboard.js">
+<link rel="modulepreload" href="js/utils/save-file.js">
+<link rel="modulepreload" href="js/utils/text.js">
+<link rel="modulepreload" href="js/utils/timing.js">
+</head>
+<body data-starting>
+<!-- Top bar: brand, search, type filter, year, progress filter, sort, add, settings -->
+<header class="topbar"><div class="topbar__inner">
+  <h1 class="brand"><i></i>MOVIES</h1>
+  <label class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="searchInput" type="search" placeholder="Search titles…" aria-label="Search by title">
+  </label>
+  <div class="type-switch" role="group" aria-label="Type">
+    <button type="button" data-type="all" class="is-active">All</button>
+    <button type="button" data-type="movie">Movies</button>
+    <button type="button" data-type="show">Shows</button>
+  </div>
+  <select id="yearSelect" title="Filter by year" aria-label="Year"><option value="">All years</option></select>
+  <select id="progressSelect" hidden title="Filter shows by watch progress" aria-label="Progress">
+    <option value="">Any progress</option>
+    <option value="all">Completed</option>
+    <option value="new">New season</option>
+    <option value="part">In progress</option>
+    <option value="none">Not marked</option>
+  </select>
+  <select id="sortSelect" title="Order" aria-label="Order">
+    <option value="desc">Newest first</option>
+    <option value="asc">Oldest first</option>
+  </select>
+  <button type="button" class="btn-primary" id="addButton">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add
+  </button>
+  <button type="button" class="btn-icon" id="settingsButton" title="Settings" aria-label="Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+  </button>
+  <span id="statusText" class="status-text muted"></span>
+</div></header>
+
+<!-- Title list (rendered by js/ui/list.js, year sections are filled while scrolling) -->
+<main>
+  <div class="count-label" id="countLabel"></div>
+  <div id="titleList"></div>
+</main>
+
+<!-- Login -->
+<div id="loginOverlay" class="login-overlay" hidden>
+  <form id="loginForm" class="login-box">
+    <h2>MOVIES</h2>
+    <details id="connectionDetails" class="login-connection">
+      <summary>Supabase connection</summary>
+      <label for="projectUrlInput">Project URL</label>
+      <input id="projectUrlInput" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false">
+      <label for="publishableKeyInput">Publishable (anon) key</label>
+      <input id="publishableKeyInput" type="password" autocomplete="off" spellcheck="false">
+      <label for="omdbKeyInput">OMDb key (optional, saved to your account)</label>
+      <input id="omdbKeyInput" type="password" autocomplete="off" spellcheck="false">
+    </details>
+    <label for="usernameInput">Username</label>
+    <input id="usernameInput" type="text" required autocomplete="username" autocapitalize="none">
+    <label for="passwordInput">Password</label>
+    <input id="passwordInput" type="password" required autocomplete="current-password">
+    <p id="loginError" class="form-error"></p>
+    <button class="btn-primary btn-wide">Sign in</button>
+  </form>
+</div>
+
+<!-- Add -->
+<dialog id="addDialog">
+  <h3>Add a movie or show</h3>
+  <label for="omdbSearchInput">English title</label>
+  <input id="omdbSearchInput" placeholder="e.g. Inception">
+  <div class="search-results" id="searchResults"></div>
+  <div class="divider-text">— or add manually —</div>
+  <form id="manualForm">
+    <label for="manualType">Type</label>
+    <select id="manualType"><option value="movie">Movie</option><option value="show">Show</option></select>
+    <label for="manualTitle">Title</label><input id="manualTitle" required>
+    <label for="manualYear">Release year</label><input id="manualYear" type="number" min="1880" max="2100">
+    <label for="manualImdb">IMDb ID (optional)</label><input id="manualImdb" placeholder="tt1234567">
+    <div class="button-row button-row--spaced"><button class="btn-primary">Add</button><button type="button" id="addCloseButton">Close</button></div>
+  </form>
+</dialog>
+
+<!-- Settings -->
+<dialog id="settingsDialog" class="dialog-small">
+  <div class="dialog-head"><h3>Settings</h3>
+    <button type="button" class="icon-close" id="settingsCloseButton" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <p class="muted current-user" id="currentUser"></p>
+  <div class="settings-menu">
+    <button type="button" id="syncButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4M4 5v3h3M4 13a8 8 0 0 0 14 4M20 19v-3h-3"/></svg>Sync now</button>
+    <button type="button" id="exportButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Export backup</button>
+    <button type="button" id="importButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Import backup</button>
+    <button type="button" id="retryPostersButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m20 16-5-5-9 9"/></svg>Retry posters</button>
+    <hr>
+    <button type="button" id="signOutButton" class="is-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg>Sign out</button>
+  </div>
+  <input type="file" id="importFileInput" accept=".json" hidden>
+</dialog>
+
+<!-- Confirm (replaces the browser's confirm popup) -->
+<dialog id="confirmDialog" class="dialog-small confirm-dialog">
+  <form method="dialog">
+    <h3 id="confirmTitle"></h3>
+    <p class="muted" id="confirmText"></p>
+    <div class="dialog-actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button class="btn-primary" id="confirmOkButton" value="ok">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Small message (replaces the browser's alert popup) -->
+<div id="toast" class="toast" popover="manual" role="status"></div>
+
+<!-- Poster: edit or add manually -->
+<dialog id="posterDialog">
+  <h3>Poster</h3>
+  <p class="muted" id="posterTitle"></p>
+  <div class="poster-editor">
+    <div class="poster-editor__preview" id="posterPreview"></div>
+    <div class="poster-editor__fields">
+      <label for="posterUrlInput">Image URL</label>
+      <input id="posterUrlInput" type="url" placeholder="https://…/poster.jpg" autocomplete="off">
+      <label>Upload image</label>
+      <button type="button" id="posterPickButton">Choose image…</button>
+      <input type="file" id="posterFileInput" accept="image/*" hidden>
+      <p class="form-error" id="posterError"></p>
+    </div>
+  </div>
+  <div class="button-row button-row--spaced">
+    <button type="button" class="btn-primary" id="posterSaveButton">Save</button>
+    <button type="button" id="posterResetButton" title="Forget the poster and look it up again on OMDb">Reset to auto</button>
+    <button type="button" id="posterCloseButton">Close</button>
+  </div>
+</dialog>
+
+<!-- Show progress: season or completed -->
+<dialog id="progressDialog" class="dialog-small progress-dialog">
+  <div class="dialog-head"><h3>Watch progress</h3>
+    <button type="button" class="icon-close" id="progressCloseButton" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <p class="muted" id="progressTitle"></p>
+  <p class="muted" id="progressInfo"></p>
+  <p class="muted tvmaze-credit">Season data: <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a></p>
+  <label for="progressSeasonSelect">Last season finished</label>
+  <select id="progressSeasonSelect"></select>
+  <button type="button" class="btn-primary btn-wide" id="progressSaveButton">Save</button>
+  <div class="divider-text">— or —</div>
+  <button type="button" class="btn-wide" id="progressCompletedButton">✓ Completed</button>
+  <button type="button" class="btn-wide is-danger" id="progressClearButton">Clear</button>
+</dialog>
+
+<!-- One poster card (cloned by js/ui/card.js) -->
+<template id="cardTemplate">
+  <article class="card">
+    <a class="card__link" target="_blank" rel="noopener">
+      <div class="card__poster"></div>
+      <div class="card__info"><div class="card__title"></div><div class="card__year"></div></div>
+    </a>
+    <span class="card__badge"></span>
+    <button type="button" class="card__remove" data-action="remove" title="Remove">✕</button>
+    <button type="button" class="card__edit" data-action="edit-poster" title="Edit poster">✎</button>
+    <div class="card__add-poster" hidden><button type="button" data-action="edit-poster" title="Add a poster manually">+ Poster</button></div>
+  </article>
+</template>
+
+<!-- Back to top: the sentinel covers the first 500px of the page; the button shows once it is scrolled away -->
+<div id="topSentinel" aria-hidden="true"></div>
+<button type="button" id="backToTop" class="back-to-top" title="Back to top" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+</button>
+
+<script type="module" src="js/boot.js"></script>
+</body>
+</html>
