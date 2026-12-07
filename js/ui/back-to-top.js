@@ -7,5 +7,5 @@ export function initBackToTop() {
   new IntersectionObserver(([entry]) => {
     button.classList.toggle('is-visible', !entry.isIntersecting);
   }).observe($('#topSentinel'));
-  button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  button.addEventListener('click', () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 }

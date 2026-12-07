@@ -5,7 +5,7 @@ import { hasPosterImage } from '../domain/poster.js';
 import { centeredCropRect, loadImageForCanvas, smallPosterUrl } from '../utils/images.js';
 import { askSaveTarget, writeToTarget } from '../utils/save-file.js';
 
-const FONT_FAMILY = 'Vazirmatn, Tahoma, system-ui, sans-serif';
+const FONT_FAMILY = 'Tahoma, system-ui, sans-serif';
 const COLORS = { background: '#0f0f12', placeholder: '#22222b', placeholderText: '#8b8b99', title: '#ececf1', muted: '#8b8b99', rule: '#2a2a33' };
 
 const MAX_COLUMNS = 8;                    // same as the site

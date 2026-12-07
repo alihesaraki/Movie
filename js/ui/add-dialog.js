@@ -22,15 +22,22 @@ async function addAndClose(item) {
 function createResultRow(result) {
   const row = document.createElement('div');
   row.className = 'search-results__row';
+  row.tabIndex = 0;
+  row.setAttribute('role', 'button');
   const poster = document.createElement('img');
+  poster.alt = '';
   if (result.poster !== 'none') poster.src = smallPosterUrl(result.poster);
   const label = document.createElement('span');
   label.textContent = `${result.title} (${result.year || '—'}) · ${result.type === 'movie' ? 'Movie' : 'TV'}`;
   row.append(poster, label);
-  row.addEventListener('click', () => addAndClose({
+  const choose = () => addAndClose({
     id: 'imdb-' + result.imdb, type: result.type, title: result.title,
     year: result.year, imdb: result.imdb, poster: result.poster
-  }));
+  });
+  row.addEventListener('click', choose);
+  row.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); }
+  });
   return row;
 }
 

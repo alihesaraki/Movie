@@ -13,6 +13,11 @@ const connectionDetails = $('#connectionDetails');
 const errorElement = $('#loginError');
 const submitButton = form.querySelector('button');
 
+// Key fields are masked with CSS (see .secret-input). Where a browser cannot do that, keep type=password so the keys are never shown.
+if (CSS.supports('-webkit-text-security', 'disc')) {
+  for (const field of form.querySelectorAll('.secret-input')) field.type = 'text';
+}
+
 export function showLogin() {
   const saved = getConnection();
   $('#projectUrlInput').value = saved?.url ?? '';

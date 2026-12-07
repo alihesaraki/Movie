@@ -118,7 +118,7 @@ function createYearSection(group, width) {
   const title = document.createElement('div');
   title.className = 'year-section__title';
   title.append(label, createScreenshotButton(String(group.label)));
-  head.append(count, title);
+  head.append(title, count);   // year on the left, like the saved year picture
   itemsByYearLabel.set(String(group.label), group.items);
   const grid = document.createElement('div');
   grid.className = 'year-section__grid';

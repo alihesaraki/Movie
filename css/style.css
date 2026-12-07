@@ -1,6 +1,6 @@
 /* MOVIES watchlist - dark theme. Colors are CSS variables in :root.
    Sections: 1 base · 2 form controls · 3 top bar · 4 title list & cards · 5 progress button
-             6 dialogs · 7 settings menu & confirm · 8 toast · 9 login · 10 back to top */
+             6 dialogs · 7 settings menu & confirm · 8 toast · 9 login · 10 back to top · 11 touch screens */
 
 /* ---------- 1. Base ---------- */
 :root {
@@ -11,7 +11,7 @@
   --border-strong: #4a4a57;
   --text: #ececf1;
   --muted: #8b8b99;
-  --accent: #ed1c24;
+  --accent: #d9141c;        /* white text on it is 5.1:1 (AA) */
   --surface: #22222b;      /* image placeholders, hovered rows */
   --field: #17171c;        /* top bar controls */
   --danger: #ff6b6b;
@@ -23,9 +23,10 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: Vazirmatn, Tahoma, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Tahoma, system-ui, sans-serif; }
 h2, h3 { margin-top: 0; }
 a { color: inherit; text-decoration: none; }
+.card__link { display: block; }
 /* Both side margins are the same --page-gutter; <main> and the top bar share the same edges. */
 main { max-width: var(--page-max-width); margin-inline: auto; padding: 16px var(--page-gutter); }
 .muted { color: var(--muted); font-size: 13px; }
@@ -37,6 +38,10 @@ input, select, button {
   border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px;
 }
 button { cursor: pointer; }
+/* One visible keyboard focus ring for everything (the search box and selects used to show only a faint border). */
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.card button:focus-visible { outline-offset: -2px; }   /* the card clips anything outside it */
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
 button:hover { border-color: var(--accent); }
 label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
 .btn-primary { background: var(--accent); border-color: var(--accent); }
@@ -59,10 +64,10 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
   height: 36px; font-size: 13px; border-radius: 999px; background: var(--field); border-color: var(--border);
   transition: border-color .15s, background .15s, color .15s;
 }
-.search-box { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.search-box { position: relative; flex: 1; min-width: 160px; display: flex; align-items: center; }
 .search-box svg { position: absolute; left: 13px; width: 15px; height: 15px; color: var(--muted); pointer-events: none; }
 .search-box input { width: 100%; padding: 0 14px 0 36px; }
-.search-box input:focus, .topbar select:focus { outline: 0; border-color: var(--border-strong); }
+.search-box input:focus, .topbar select:focus { border-color: var(--text); }
 .type-switch { display: flex; gap: 2px; padding: 3px; background: var(--field); border: 1px solid var(--border); border-radius: 999px; }
 .type-switch button { height: 28px; padding: 0 13px; border: 0; background: transparent; color: var(--muted); }
 .type-switch button:hover { color: var(--text); background: transparent; }
@@ -74,7 +79,7 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
 }
 .topbar select:hover { border-color: var(--border-strong); }
 #progressSelect { max-width: 150px; }
-.topbar .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 600; color: #fff; }
+.topbar .btn-primary { background: var(--accent); border-color: var(--accent); display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 600; color: #fff; }
 .topbar .btn-primary:hover { filter: brightness(1.12); border-color: var(--accent); }
 .topbar .btn-primary svg { width: 14px; height: 14px; }
 .btn-icon { width: 36px; padding: 0; display: grid; place-items: center; color: var(--muted); }
@@ -82,7 +87,7 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
 .btn-icon svg { width: 17px; height: 17px; }
 .status-text { font-size: 12px; white-space: nowrap; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .status-text:empty { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {   /* the Shows view adds a progress filter, so the single row needs ~1100px */
   .topbar__inner { flex-wrap: wrap; }
   .brand { order: 1; flex: 1; }
   .topbar .btn-primary, .topbar .btn-icon { order: 2; }
@@ -91,6 +96,7 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
   .topbar select { order: 4; flex: 1; }
   .status-text { order: 5; flex: 1 1 100%; max-width: none; }
 }
+@media (max-width: 640px) { .topbar { position: static; } }   /* a 230px sticky bar would cover a third of a phone screen */
 
 /* ---------- 4. Title list & cards ---------- */
 .count-label { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
@@ -118,7 +124,7 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
    so any uploaded or linked image fills the box exactly, whatever its own size or proportions. */
 .card__poster, .poster-editor__preview {
   position: relative; aspect-ratio: var(--poster-ratio); display: flex; align-items: center; justify-content: center;
-  overflow: hidden; background: var(--surface); color: #667; font-size: 12px; text-align: center; direction: ltr;
+  overflow: hidden; background: var(--surface); color: var(--muted); font-size: 12px; text-align: center; direction: ltr;
 }
 .card__poster:not(:has(img)), .poster-editor__preview:not(:has(img)) { padding: 6px; }   /* breathing room only for the text fallback */
 .card__poster img, .poster-editor__preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -127,15 +133,19 @@ label { display: block; margin: 10px 0 4px; font-size: 13px; color: var(--muted)
 .card__year { font-size: 11px; color: var(--muted); }
 .card__badge { position: absolute; top: 5px; right: 5px; background: #000b; font-size: 10px; padding: 1px 5px; border-radius: 5px; }
 .card__remove, .card__edit {
-  position: absolute; top: 5px; padding: 1px 6px; border: 0; border-radius: 5px; font-size: 12px;
+  position: absolute; top: 5px; min-width: 24px; min-height: 24px; padding: 1px 6px; border: 0; border-radius: 5px; font-size: 12px;
   background: #000b; color: #fff; opacity: 0; transition: opacity .15s;
 }
 .card__remove { left: 5px; }
-.card__edit { left: 32px; }
+.card__edit { left: 34px; }
 .card:hover .card__remove, .card:hover .card__edit,
 .card:focus-within .card__remove, .card:focus-within .card__edit { opacity: 1; }
 .card__remove:hover, .card__edit:hover { background: var(--accent); }
-@media (hover: none) { .card__remove, .card__edit { opacity: .85; } }
+@media (hover: none) {
+  /* Always visible on touch; bigger and stacked on the left so they never touch the Movie/Show badge on narrow cards. */
+  .card__remove, .card__edit { opacity: .85; min-width: 30px; min-height: 30px; left: 5px; }
+  .card__edit { top: 38px; }
+}
 /* "+ Poster" prompt on titles that have no poster */
 .card__add-poster { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: var(--poster-ratio); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; pointer-events: none; }
 .card__add-poster button { pointer-events: auto; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #000a; color: var(--text); }
@@ -204,21 +214,29 @@ dialog input, dialog select, .login-box input { width: 100%; }
   background: var(--border); color: var(--text); font-size: 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
 }
 .toast.is-visible { display: block; }
+@media (max-width: 480px) { .toast { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }   /* above the back-to-top button */
 
 /* ---------- 9. Login ---------- */
 body[data-starting] > :not(#loginOverlay) { display: none !important; }
-.login-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--bg); }
+.login-overlay { position: fixed; inset: 0; z-index: 20; display: flex; padding: 16px; overflow-y: auto; background: var(--bg); }   /* scrolls on short screens or with the keyboard open */
 .login-connection { margin: 8px 0 12px; }
 .login-connection summary { cursor: pointer; opacity: .8; margin-bottom: 8px; }
-.login-box { width: min(360px, 92vw); padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.login-box { width: min(360px, 100%); margin: auto; padding: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+
+/* Key fields: masked like a password but not type=password, so password managers and Chrome ignore them (login.js switches the type back where the mask is unsupported). */
+.secret-input { -webkit-text-security: disc; text-security: disc; }
 
 /* ---------- 10. Back to top (bottom-left) ---------- */
 #topSentinel { position: absolute; top: 0; left: 0; width: 1px; height: 500px; pointer-events: none; }
 .back-to-top {
   position: fixed; left: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 6; width: 40px; height: 40px; padding: 0;
   display: grid; place-items: center; border-radius: 50%; color: var(--muted); background: rgba(26, 26, 32, .92);
-  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s, color .15s, border-color .15s;
+  opacity: 0; visibility: hidden; transform: translateY(10px); pointer-events: none; transition: opacity .25s, transform .25s, visibility .25s, color .15s, border-color .15s;
 }
-.back-to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
 .back-to-top:hover { color: var(--text); }
 .back-to-top svg { width: 18px; height: 18px; }
+
+/* ---------- 11. Touch screens ---------- */
+/* Last in the file so it wins over the smaller font sizes above. 16px fields stop iOS Safari from zooming in on focus. */
+@media (pointer: coarse) { input, select, .topbar input, .topbar select { font-size: 16px; } }

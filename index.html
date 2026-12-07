@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f0f12">
 <title>MOVIES</title>
 <!-- Site icon (browser tab, bookmarks, phone home screen) -->
 <link rel="icon" href="img/favicon.ico" sizes="any">
@@ -54,6 +55,7 @@
 <link rel="modulepreload" href="js/utils/timing.js">
 </head>
 <body data-starting>
+<noscript><p style="padding:16px;color:#ececf1">MOVIES needs JavaScript. Please enable it.</p></noscript>
 <!-- Top bar: brand, search, type filter, year, progress filter, sort, add, settings -->
 <header class="topbar"><div class="topbar__inner">
   <h1 class="brand"><i></i>MOVIES</h1>
@@ -84,7 +86,7 @@
   <button type="button" class="btn-icon" id="settingsButton" title="Settings" aria-label="Settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
   </button>
-  <span id="statusText" class="status-text muted"></span>
+  <span id="statusText" class="status-text muted" role="status" aria-live="polite"></span>
 </div></header>
 
 <!-- Title list (rendered by js/ui/list.js, year sections are filled while scrolling) -->
@@ -102,9 +104,9 @@
       <label for="projectUrlInput">Project URL</label>
       <input id="projectUrlInput" type="url" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false">
       <label for="publishableKeyInput">Publishable (anon) key</label>
-      <input id="publishableKeyInput" type="password" autocomplete="off" spellcheck="false">
+      <input id="publishableKeyInput" class="secret-input" type="password" autocomplete="off" spellcheck="false">
       <label for="omdbKeyInput">OMDb key (optional, saved to your account)</label>
-      <input id="omdbKeyInput" type="password" autocomplete="off" spellcheck="false">
+      <input id="omdbKeyInput" class="secret-input" type="password" autocomplete="off" spellcheck="false">
     </details>
     <label for="usernameInput">Username</label>
     <input id="usernameInput" type="text" required autocomplete="username" autocapitalize="none">
@@ -116,11 +118,11 @@
 </div>
 
 <!-- Add -->
-<dialog id="addDialog">
-  <h3>Add a movie or show</h3>
+<dialog id="addDialog" aria-labelledby="addDialogTitle">
+  <h3 id="addDialogTitle">Add a movie or show</h3>
   <label for="omdbSearchInput">English title</label>
   <input id="omdbSearchInput" placeholder="e.g. Inception">
-  <div class="search-results" id="searchResults"></div>
+  <div class="search-results" id="searchResults" aria-live="polite"></div>
   <div class="divider-text">— or add manually —</div>
   <form id="manualForm">
     <label for="manualType">Type</label>
@@ -133,8 +135,8 @@
 </dialog>
 
 <!-- Settings -->
-<dialog id="settingsDialog" class="dialog-small">
-  <div class="dialog-head"><h3>Settings</h3>
+<dialog id="settingsDialog" class="dialog-small" aria-labelledby="settingsDialogTitle">
+  <div class="dialog-head"><h3 id="settingsDialogTitle">Settings</h3>
     <button type="button" class="icon-close" id="settingsCloseButton" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <p class="muted current-user" id="currentUser"></p>
@@ -150,7 +152,7 @@
 </dialog>
 
 <!-- Confirm (replaces the browser's confirm popup) -->
-<dialog id="confirmDialog" class="dialog-small confirm-dialog">
+<dialog id="confirmDialog" class="dialog-small confirm-dialog" aria-labelledby="confirmTitle">
   <form method="dialog">
     <h3 id="confirmTitle"></h3>
     <p class="muted" id="confirmText"></p>
@@ -165,15 +167,15 @@
 <div id="toast" class="toast" popover="manual" role="status"></div>
 
 <!-- Poster: edit or add manually -->
-<dialog id="posterDialog">
-  <h3>Poster</h3>
+<dialog id="posterDialog" aria-labelledby="posterDialogTitle">
+  <h3 id="posterDialogTitle">Poster</h3>
   <p class="muted" id="posterTitle"></p>
   <div class="poster-editor">
     <div class="poster-editor__preview" id="posterPreview"></div>
     <div class="poster-editor__fields">
       <label for="posterUrlInput">Image URL</label>
       <input id="posterUrlInput" type="url" placeholder="https://…/poster.jpg" autocomplete="off">
-      <label>Upload image</label>
+      <label for="posterPickButton">Upload image</label>
       <button type="button" id="posterPickButton">Choose image…</button>
       <input type="file" id="posterFileInput" accept="image/*" hidden>
       <p class="form-error" id="posterError"></p>
@@ -187,8 +189,8 @@
 </dialog>
 
 <!-- Show progress: season or completed -->
-<dialog id="progressDialog" class="dialog-small progress-dialog">
-  <div class="dialog-head"><h3>Watch progress</h3>
+<dialog id="progressDialog" class="dialog-small progress-dialog" aria-labelledby="progressDialogTitle">
+  <div class="dialog-head"><h3 id="progressDialogTitle">Watch progress</h3>
     <button type="button" class="icon-close" id="progressCloseButton" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <p class="muted" id="progressTitle"></p>
